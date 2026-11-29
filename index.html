@@ -260,7 +260,7 @@
               const center = bounds.getCenter(new THREE.Vector3());
               garment.position.sub(center);
               const height = Math.max(size.y, size.x, size.z, 0.001);
-              garment.scale.setScalar(3.35 / height);
+              garment.scale.setScalar(2.7 / height);
               garment.traverse((node) => {
                 if (node.isMesh) {
                   node.castShadow = true;
