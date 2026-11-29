@@ -1,22 +1,20 @@
 # STOUT — Collection 001
 
-A single-page storefront prototype for the first STOUT product: the navy longsleeve.
+Een eerste webshopprototype voor de navy longsleeve. De 3D-viewer gebruikt het door jou aangeleverde Higgsfield-bestand.
 
-## Preview
+## Bestanden
 
-Open `index.html` in a current browser while connected to the internet. The page loads the interactive GLB through Google's `<model-viewer>` component and the hosted Tripo model URL. The original front and back product photos are embedded in the HTML and remain available through the Front / Back view buttons.
+- `index.html` — de complete STOUT-productpagina
+- `assets/stout-navy-longsleeve.fbx` — het originele 3D-modelbestand dat je hebt geüpload
 
-## Included
+## 3D-model
 
-- Responsive STOUT storefront with forest-green / warm off-white styling
-- Interactive 3D garment viewer with auto-rotation, drag rotation and zoom
-- Front and back photo fallback views
-- Size selection, sample inventory, shopping bag, quantity controls and subtotal
-- About section and mobile layout
+Het bestand had de extensie `.glb`, maar de bestandsheader identificeert het als een binair FBX-bestand (Kaydara FBX Binary, versie 7400). Daarom gebruikt de site Three.js met `FBXLoader`, niet `<model-viewer>` (die een GLB/ glTF-bestand verwacht). De pagina probeert eerst de gehoste kopie te laden en heeft daarna `assets/stout-navy-longsleeve.fbx` als lokale fallback. De viewer ondersteunt automatisch draaien, slepen om te roteren en scrollen om in/uit te zoomen.
 
-## Prototype notes
+De Three.js-modules worden vanaf jsDelivr geladen; een internetverbinding is daarom nodig. De lokale assetfallback werkt vanaf een lokale webserver of een hostingomgeving.
 
-- The displayed €59.95 price and stock counts are placeholders for review.
-- The shopping bag works in the browser session, but checkout, payments, order storage, shipping, and real inventory are not connected.
-- The GLB is currently loaded from its Higgsfield-hosted result URL rather than stored in this repository. The 3D view therefore requires that hosted asset to remain publicly accessible.
-- The 3D component loads from jsDelivr, so an internet connection is required.
+## Prototype-opmerkingen
+
+- De prijs van €59,95 en de voorraadstanden zijn voorbeeldgegevens.
+- Maatselectie en winkelmand werken als browserdemo. Betalingen, orderopslag, verzending en live voorraad zijn nog niet gekoppeld.
+- De huidige 3D-hostlink verwijst naar de door Higgsfield geüploade kopie van het aangeleverde bestand.
