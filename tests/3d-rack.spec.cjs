@@ -24,7 +24,7 @@ test('four real STOUT GLB garments load and work in the interactive rack', async
     throw new Error('3D module did not initialise. Browser errors: ' + jsErrors.join(' | '));
   });
   await expect.poll(async () => page.locator('#statusText').innerText(), { timeout: 60_000 })
-    .not.toBe('Loading 3D collection …');
+    .not.toMatch(/^LOADING 3D COLLECTION/i);
   const loadStatus = await page.locator('#statusText').innerText();
   expect(loadStatus, 'all four Hunyuan GLB assets must load: ' + loadStatus).toContain('4 TRUE 3D GARMENTS LOADED');
 
