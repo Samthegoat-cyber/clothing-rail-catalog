@@ -103,7 +103,28 @@ const loadPromises=PRODUCTS.map(async product=>{const entry=modelEntries.get(pro
 function resize(){const w=stage.clientWidth,h=stage.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;const baseZ=w<1000?5.2:4.4;if(!detailMode)cameraTargetZ=baseZ;camera.position.z=baseZ;camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(stage);resize();
 const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let hoverId=null;
-function pick(clientX,clientY){const rect=canvas.getBoundingClientRect();pointer.x=((clientX-rect.left)/rect.width)*2-1;pointer.y=-((clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const meshes=[];for(const [id,e] of modelEntries){if(e.mesh)e.mesh.traverse(o=>{if(o.isMesh){o.userData.productId=id;meshes.push(o);}});}const hits=raycaster.intersectObjects(meshes,false);return hits.length?hits[0].object.userData.productId:null;}
+function projectedBounds(id){
+ const e=modelEntries.get(id);if(!e?.mesh)return null;
+ const box=new THREE.Box3().setFromObject(e.mesh);if(box.isEmpty())return null;
+ const corners=[];for(let x=0;x<2;x++)for(let y=0;y<2;y++)for(let z=0;z<2;z++)corners.push(new THREE.Vector3(x?box.max.x:box.min.x,y?box.max.y:box.min.y,z?box.max.z:box.min.z).project(camera));
+ const rect=canvas.getBoundingClientRect(),xs=corners.map(v=>rect.left+(v.x*.5+.5)*rect.width),ys=corners.map(v=>rect.top+(-v.y*.5+.5)*rect.height);
+ const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
+ const center=e.mesh.getWorldPosition(new THREE.Vector3()).project(camera);
+ return {left,right,top,bottom,cx:rect.left+(center.x*.5+.5)*rect.width,cy:rect.top+(-center.y*.5+.5)*rect.height,width:right-left,height:bottom-top};
+}
+function pick(clientX,clientY){
+ // Use projected per-garment hit regions so a selected foreground mesh cannot
+ // occlude the other garments' selectable areas on the rack.
+ const candidates=[];
+ for(const [id,e] of modelEntries){if(!e.loaded)continue;const b=projectedBounds(id);if(!b)continue;
+  if(clientX>=b.left-3&&clientX<=b.right+3&&clientY>=b.top-3&&clientY<=b.bottom+3){
+   const nx=(clientX-b.cx)/Math.max(40,b.width*.5),ny=(clientY-b.cy)/Math.max(50,b.height*.5);
+   candidates.push({id,score:nx*nx+ny*ny});
+  }
+ }
+ if(candidates.length){candidates.sort((a,b)=>a.score-b.score);return candidates[0].id;}
+ const rect=canvas.getBoundingClientRect();pointer.x=((clientX-rect.left)/rect.width)*2-1;pointer.y=-((clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const meshes=[];for(const [id,e] of modelEntries){if(e.mesh)e.mesh.traverse(o=>{if(o.isMesh){o.userData.productId=id;meshes.push(o);}});}const hits=raycaster.intersectObjects(meshes,false);return hits.length?hits[0].object.userData.productId:null;
+}
 function updateTargets(){for(const [id,e] of modelEntries){const isActive=id===activeId;const selected=detailMode&&isActive;let tx=e.homeX,ty=0,tz=0,scale=1;if(detailMode){if(selected){tx=0;ty=0;tz=1.35;scale=1.62;}else{tz=-.9;scale=.82;}}else if(id===activeId){tx=0;tz=.72;scale=1.36;}else{tz=-.38;scale=.86;}e.targetX=tx;e.targetY=ty;e.targetZ=tz;e.targetScale=scale;e.targetOpacity=detailMode?(selected?1:.24):(isActive?1:.48);}}
 function setActive(id){if(!id||!modelEntries.get(id)?.loaded||detailMode)return;activeId=id;updateTargets();const p=PRODUCTS.find(x=>x.id===id);$('#captionKicker').textContent=`COLLECTION 001 · ${String(PRODUCTS.indexOf(p)+1).padStart(2,'0')} / 04`;$('#captionTitle').textContent=p.name;$('#captionMeta').textContent=`${p.type} · ${money(p.price)}`;} 
 function openProduct(id){if(!modelEntries.get(id)?.loaded)return;activeId=id;detailMode=true;cameraTargetZ=stage.clientWidth<1000?4.6:4.1;selectedSize='';updateTargets();const p=PRODUCTS.find(x=>x.id===id);$('#rackStage').classList.add('detail-open');$('#productPanel').classList.add('open');$('#rackCaption').style.opacity='.25';$('#panelEyebrow').textContent=`STOUT ORIGINALS · ${String(PRODUCTS.indexOf(p)+1).padStart(2,'0')} / 04` ;$('#panelTitle').textContent=p.name;$('#panelType').textContent=p.type.toUpperCase();$('#panelPrice').textContent=money(p.price);$('#panelDesc').textContent=p.desc;$('#sizeLabel').textContent=p.id==='cap'?'ONE SIZE':'CHOOSE YOUR SIZE';$('#sizeOptions').innerHTML=p.sizes.map(s=>`<button class="size-button" type="button" data-size="${s}" aria-pressed="false" ${p.stock[s]===0?'disabled':''}>${s}</button>`).join('');document.querySelectorAll('.size-button').forEach(b=>b.addEventListener('click',()=>{selectedSize=b.dataset.size;updateSizeButtons();}));updateSizeButtons();$('#productPanel').scrollIntoView({behavior:'smooth',block:'nearest'});}
@@ -130,7 +151,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(detailMode)close
 const ticker='STOUT ORIGINALS　·　COLLECTION 001　·　QUIET ESSENTIALS　·　';$('#tickerTrack').innerHTML=`<span>${ticker.repeat(6)}</span><b>✳</b><span>${ticker.repeat(6)}</span>`;
 window.__STOUT_TEST__={
  getState:()=>({loadedCount,activeId,detailMode,isDragging,failed:[...failed],bagCount:bag.reduce((a,b)=>a+b.qty,0),models:[...modelEntries.entries()].map(([id,e])=>{let meshCount=0,vertexCount=0,dimensions={x:0,y:0,z:0};if(e.mesh){e.mesh.traverse(o=>{if(o.isMesh){meshCount++;const a=o.geometry?.getAttribute('position');if(a)vertexCount+=a.count;}});const box=new THREE.Box3().setFromObject(e.mesh);const size=box.getSize(new THREE.Vector3());dimensions={x:size.x,y:size.y,z:size.z};}return {id,loaded:e.loaded,error:e.error,targetYaw:e.targetYaw,meshCount,vertexCount,dimensions,position:{x:e.root.position.x,y:e.root.position.y,z:e.root.position.z}};})}),
- screenPoint:id=>{const e=modelEntries.get(id);if(!e||!e.mesh)return null;scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(e.mesh);const c=box.getCenter(new THREE.Vector3()).project(camera);const r=canvas.getBoundingClientRect();return {x:r.left+(c.x*.5+.5)*r.width,y:r.top+(-c.y*.5+.5)*r.height};},
+ screenPoint:id=>{scene.updateMatrixWorld(true);camera.updateMatrixWorld(true);const b=projectedBounds(id);return b?{x:b.cx,y:(b.top+b.bottom)/2}:null;},
  setActive,openProduct,closeProduct,rotateView
 };
 animate();Promise.all(loadPromises).then(()=>{const total=loadedCount;statusLine.classList.remove('loading');if(total===4){statusText.textContent='4 TRUE 3D GARMENTS LOADED · HOVER TO SELECT · DRAG TO ROTATE';}else{statusLine.classList.add('error');statusText.textContent=`${total} OF 4 3D MODELS LOADED · ${failed.join(' · ')}`;}const preferred=modelEntries.get('longsleeve');const firstAvailable=PRODUCTS.find(p=>modelEntries.get(p.id)?.loaded);const initial=preferred?.loaded?preferred.product:firstAvailable;$('#exploreButton').disabled=!initial;if(initial)setActive(initial.id);});
