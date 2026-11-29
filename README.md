@@ -1,20 +1,25 @@
 # STOUT — Collection 001
 
-Een eerste webshopprototype voor de navy longsleeve. De 3D-viewer gebruikt het door jou aangeleverde Higgsfield-bestand.
+A single-product clothing-rack storefront for the navy longsleeve.
 
-## Bestanden in het ZIP-pakket
+## Run locally
 
-- `index.html` — de complete STOUT-productpagina
-- `assets/stout-navy-longsleeve.fbx` — het originele 3D-modelbestand dat je hebt geüpload
+Serve this folder with a local web server (for example, VS Code Live Server) or deploy the folder to a static web host. The page loads the Three.js modules from jsDelivr, so an internet connection is required.
 
-## 3D-model
+## Product views
 
-Het bestand had de extensie `.glb`, maar de bestandsheader identificeert het als een binair FBX-bestand (Kaydara FBX Binary, versie 7400). Daarom gebruikt de site Three.js met `FBXLoader`, niet `<model-viewer>` (die een GLB/glTF-bestand verwacht). De pagina probeert eerst de door Higgsfield gehoste kopie te laden. In het ZIP-pakket is ook het originele model onder `assets/stout-navy-longsleeve.fbx` opgenomen als lokale fallback.
+- The rack and the default product view use the original front photo cut out from its white background.
+- The product detail includes exact front and back photo views.
+- The optional 3D tab loads the supplied Higgsfield/Tripo FBX asset. The FBX file was delivered with a `.glb` filename, but its binary header is FBX; the page uses `FBXLoader`.
+- The model uses the Tripo colour atlas with a matte, non-metallic fabric material and is fitted to the viewer using its measured bounds.
 
-De Three.js-modules worden vanaf jsDelivr geladen; een internetverbinding is daarom nodig. De lokale assetfallback werkt wanneer de uitgepakte map via een webserver of hosting wordt geopend. De viewer ondersteunt automatisch draaien, slepen om te roteren en scrollen om in/uit te zoomen.
+## Included assets
 
-## Prototype-opmerkingen
+- `assets/stout-navy-longsleeve.fbx` — original generated 3D geometry
+- `assets/fbx-textures/` — original Tripo PBR texture maps
+- `assets/longsleeve-front.png`, `assets/longsleeve-back.png` — reference photos with transparent backgrounds for the rack and product views
+- `assets/tripo_pbr_model_0a4b14f1-9154-4882-84ee-0c1c068ef9b7.fbm/` — texture folder named to match the FBX references
 
-- De prijs van €59,95 en de voorraadstanden zijn voorbeeldgegevens.
-- Maatselectie en winkelmand werken als browserdemo. Betalingen, orderopslag, verzending en live voorraad zijn nog niet gekoppeld.
-- Het GitHub-branch bevat de code en gebruikt de gehoste modelkopie; het losse 3D-bestand is opgenomen in het ZIP-downloadpakket.
+## Prototype limitations
+
+The displayed €59.95 price and stock counts are placeholders. The bag works in the current browser session only; payment, order storage, shipping, and live inventory are not connected. The generated mesh and Tripo texture may not reproduce the logo artwork as accurately as the original photo views.
