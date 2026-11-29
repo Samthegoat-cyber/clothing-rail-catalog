@@ -1,31 +1,22 @@
-# Off the Rail
+# STOUT — Collection 001
 
-A photo catalog demo for an art-led, small-batch clothing store.
+A single-page storefront prototype for the first STOUT product: the navy longsleeve.
 
-## Run locally
+## Preview
 
-Open `index.html` in a browser and keep the `assets` folder beside it.
+Open `index.html` in a current browser while connected to the internet. The page loads the interactive GLB through Google's `<model-viewer>` component and the hosted Tripo model URL. The original front and back product photos are embedded in the HTML and remain available through the Front / Back view buttons.
 
-## About the demo
+## Included
 
-- 30 generated product images: 10 original front views, 10 original side views, and 10 alternate front colourways.
-- Only the original-colour side view was generated. On the clothing rail, the side view stays in the original colour when an alternate swatch is selected, while the front and detail images show the selected colour.
-- The shopping bag, stock counts, and notifications are demo-only. No backend is connected.
+- Responsive STOUT storefront with forest-green / warm off-white styling
+- Interactive 3D garment viewer with auto-rotation, drag rotation and zoom
+- Front and back photo fallback views
+- Size selection, sample inventory, shopping bag, quantity controls and subtotal
+- About section and mobile layout
 
-## Donate me
+## Prototype notes
 
-If you enjoy this project and would like to support my work, you can send a donation using the details below:
-
-<p align="center">
-  <a href="https://img.vietqr.io/image/TPB-66889878888-compact2.png?addInfo=Donate&amp;accountName=TRINH%20VAN%20HAO">
-    <img src="https://img.vietqr.io/image/TPB-66889878888-compact2.png?addInfo=Donate&amp;accountName=TRINH%20VAN%20HAO" alt="Donate to TRINH VAN HAO via TPBank" width="360">
-  </a>
-</p>
-
-Scan the QR code or click it to open the full-size image.
-
-- **Bank:** TPBank
-- **Account holder:** TRINH VAN HAO
-- **Account number:** `6688 9878 888`
-
-Thank you for your support! 💜
+- The displayed €59.95 price and stock counts are placeholders for review.
+- The shopping bag works in the browser session, but checkout, payments, order storage, shipping, and real inventory are not connected.
+- The GLB is currently loaded from its Higgsfield-hosted result URL rather than stored in this repository. The 3D view therefore requires that hosted asset to remain publicly accessible.
+- The 3D component loads from jsDelivr, so an internet connection is required.
