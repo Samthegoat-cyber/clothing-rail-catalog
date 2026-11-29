@@ -1,31 +1,19 @@
-# Off the Rail
+# STOUT Collection 001 — real 3D rack
 
-A photo catalog demo for an art-led, small-batch clothing store.
+This is the interactive four-product STOUT clothing rail. It uses four separate Hunyuan3D GLB meshes generated in Higgsfield from the user's supplied front/back photographs, not static garment photos with a fake spin.
 
-## Run locally
+## Interaction
+- Hover over a garment to bring it slightly forward on the rack.
+- Click a garment to move it to the foreground and open its product panel.
+- Drag the selected garment in 3D; use FRONT / BACK for a 180° view change.
+- Select a size, add it to the session-only bag, adjust quantities, and review the subtotal.
+- On mobile, the rack can be scrolled horizontally; the selected model can be dragged with touch.
 
-Open `index.html` in a browser and keep the `assets` folder beside it.
+## Models
+The four GLB model URLs are the original Higgsfield Hunyuan3D results. The front/back thumbnails in the bag are transparent cut-outs from the exact STOUT photos supplied by the user. The meshes load from Higgsfield's public asset host; Three.js is loaded from jsDelivr. An internet connection is required.
 
-## About the demo
+## Browser verification
+`npm ci` followed by `npx playwright install --with-deps chromium` and `npm run test:e2e` checks all four GLB downloads, verifies the actual loaded mesh geometry, and exercises hover selection, product opening, front/back rotation, dragging, sizes, bag actions and mobile layout. GitHub Actions runs the same browser test on each push/PR to this branch.
 
-- 30 generated product images: 10 original front views, 10 original side views, and 10 alternate front colourways.
-- Only the original-colour side view was generated. On the clothing rail, the side view stays in the original colour when an alternate swatch is selected, while the front and detail images show the selected colour.
-- The shopping bag, stock counts, and notifications are demo-only. No backend is connected.
-
-## Donate me
-
-If you enjoy this project and would like to support my work, you can send a donation using the details below:
-
-<p align="center">
-  <a href="https://img.vietqr.io/image/TPB-66889878888-compact2.png?addInfo=Donate&amp;accountName=TRINH%20VAN%20HAO">
-    <img src="https://img.vietqr.io/image/TPB-66889878888-compact2.png?addInfo=Donate&amp;accountName=TRINH%20VAN%20HAO" alt="Donate to TRINH VAN HAO via TPBank" width="360">
-  </a>
-</p>
-
-Scan the QR code or click it to open the full-size image.
-
-- **Bank:** TPBank
-- **Account holder:** TRINH VAN HAO
-- **Account number:** `6688 9878 888`
-
-Thank you for your support! 💜
+## Prototype limits
+Product prices and inventory are placeholders. Bag state is held in browser memory. Checkout, real payments, order storage, shipping and live inventory are not connected.

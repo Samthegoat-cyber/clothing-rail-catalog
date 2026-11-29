@@ -1,0 +1,14 @@
+{
+  "name": "stout-collection-001-3d",
+  "version": "1.0.0",
+  "private": true,
+  "description": "STOUT Collection 001 interactive 3D clothing rack",
+  "scripts": {
+    "test:e2e": "playwright test",
+    "serve": "npx http-server . -p 4173 -c-1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "http-server": "^14.1.1"
+  }
+}
