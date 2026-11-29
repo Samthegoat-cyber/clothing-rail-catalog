@@ -20,7 +20,13 @@ test('four real STOUT GLB garments load and work in the interactive rack', async
 
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('#statusText')).toContainText('4 TRUE 3D GARMENTS LOADED', { timeout: 180_000 });
+  await page.waitForFunction(() => typeof window.__STOUT_TEST__ === 'object', null, { timeout: 20_000 }).catch(() => {
+    throw new Error('3D module did not initialise. Browser errors: ' + jsErrors.join(' | '));
+  });
+  await expect.poll(async () => page.locator('#statusText').innerText(), { timeout: 60_000 })
+    .not.toBe('Loading 3D collection …');
+  const loadStatus = await page.locator('#statusText').innerText();
+  expect(loadStatus, 'all four Hunyuan GLB assets must load: ' + loadStatus).toContain('4 TRUE 3D GARMENTS LOADED');
 
   const initial = await page.evaluate(() => window.__STOUT_TEST__.getState());
   expect(initial.loadedCount).toBe(4);
