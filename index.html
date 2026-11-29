@@ -112,7 +112,7 @@ function rotateView(view){const e=modelEntries.get(activeId);if(!e?.mesh)return;
 function updateSizeButtons(){document.querySelectorAll('.size-button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.size===selectedSize)));const p=PRODUCTS.find(x=>x.id===activeId);$('#addToBag').disabled=!selectedSize;$('#addToBag').textContent=selectedSize?`ADD TO BAG — ${money(p.price)}`:'CHOOSE A SIZE';}
 canvas.addEventListener('pointermove',e=>{if(detailMode)return;const id=pick(e.clientX,e.clientY);if(id&&id!==hoverId){hoverId=id;setActive(id);}});
 canvas.addEventListener('pointerleave',()=>{if(!detailMode){hoverId=null;}});
-canvas.addEventListener('pointerdown',e=>{lastPointer={x:e.clientX,y:e.clientY};dragged=false;if(detailMode){isDragging=true;e.preventDefault();}});
+window.addEventListener('pointerdown',e=>{if(!detailMode)return;isDragging=true;lastPointer={x:e.clientX,y:e.clientY};dragged=false;});
 window.addEventListener('pointermove',e=>{if(!detailMode||!isDragging||!lastPointer)return;const dx=e.clientX-lastPointer.x,dy=e.clientY-lastPointer.y;const entry=modelEntries.get(activeId);if(entry?.mesh){entry.targetYaw+=dx*.012;entry.mesh.rotation.x=clamp(entry.mesh.rotation.x+dy*.004,-.28,.28);}lastPointer={x:e.clientX,y:e.clientY};});
 window.addEventListener('pointerup',()=>{isDragging=false;lastPointer=null;});
 canvas.addEventListener('pointerup',e=>{if(detailMode)return;const id=pick(e.clientX,e.clientY);if(id)openProduct(id);});
