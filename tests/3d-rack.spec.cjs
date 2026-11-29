@@ -77,8 +77,11 @@ test('four real STOUT GLB garments load and work in the interactive rack', async
   await expect(page.locator('#bagCount')).toHaveText('4');
   await expect(page.locator('#bagItems .bag-item')).toHaveCount(4);
   await page.locator('#bagClose').click();
+  await expect(page.locator('#bagDrawer')).not.toHaveClass(/open/);
+  await expect(page.locator('#bagDrawer')).toHaveAttribute('aria-hidden', 'true');
 
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await page.waitForTimeout(500);
   const mobile = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
@@ -89,7 +92,7 @@ test('four real STOUT GLB garments load and work in the interactive rack', async
   }));
   expect(mobile.bodyWidth).toBeLessThanOrEqual(mobile.viewport + 1);
   expect(mobile.rackScroll).toBeGreaterThan(mobile.rackClient);
-  await page.screenshot({ path: 'test-results/stout-rack-mobile.png', fullPage: true });
+  await page.screenshot({ path: 'test-results/stout-rack-mobile.png', fullPage: false });
 
   expect(jsErrors, 'there should be no uncaught JavaScript errors').toEqual([]);
 });
