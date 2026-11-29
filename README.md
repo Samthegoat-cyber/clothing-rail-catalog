@@ -1,21 +1,19 @@
-# STOUT Collection 001
+# STOUT Collection 001 — real 3D rack
 
-A responsive, single-page STOUT storefront prototype using only product photographs supplied by the user.
+This is the interactive four-product STOUT clothing rail. It uses four separate Hunyuan3D GLB meshes generated in Higgsfield from the user's supplied front/back photographs, not static garment photos with a fake spin.
 
-## Products
-- The White Tee
-- The Navy Longsleeve
-- The Grey Clover Hoodie
-- The Forest Cap
+## Interaction
+- Hover over a garment to bring it slightly forward on the rack.
+- Click a garment to move it to the foreground and open its product panel.
+- Drag the selected garment in 3D; use FRONT / BACK for a 180° view change.
+- Select a size, add it to the session-only bag, adjust quantities, and review the subtotal.
+- On mobile, the rack can be scrolled horizontally; the selected model can be dragged with touch.
 
-## Included
-- Four-piece horizontal clothing rail with individual hangers
-- Transparent cut-outs made from the supplied front/back product photographs; no stock or newly invented apparel imagery
-- Consistent product scale on the rail, hover/focus selection, and mobile horizontal scroll
-- Product detail overlay with front/back image switch, sample sizes, and an in-browser demo bag
+## Models
+The four GLB model URLs are the original Higgsfield Hunyuan3D results. The front/back thumbnails in the bag are transparent cut-outs from the exact STOUT photos supplied by the user. The meshes load from Higgsfield's public asset host; Three.js is loaded from jsDelivr. An internet connection is required.
 
-## Prototype limitations
-- Prices and stock counts are review placeholders.
-- The shopping bag works only in the browser session. Checkout, payment processing, order storage, shipping and live stock are not connected.
-- The clothing rail intentionally uses the exact product photos rather than generated 3D models; earlier 3D results did not preserve the supplied garment shape and colour faithfully enough for the storefront.
-- Google Fonts are optional; system fallbacks are provided. The interactive page works as a local site when the folder structure is preserved.
+## Browser verification
+`npm ci` followed by `npx playwright install --with-deps chromium` and `npm run test:e2e` checks all four GLB downloads, verifies the actual loaded mesh geometry, and exercises hover selection, product opening, front/back rotation, dragging, sizes, bag actions and mobile layout. GitHub Actions runs the same browser test on each push/PR to this branch.
+
+## Prototype limits
+Product prices and inventory are placeholders. Bag state is held in browser memory. Checkout, real payments, order storage, shipping and live inventory are not connected.
